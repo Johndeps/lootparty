@@ -1,0 +1,31 @@
+gno version: gno version: v1.8.1
+gnokey version: gnokey version: v1.8.1
+date: 2026-12-14T11:01:11Z
+--- gno lint ---
+lint: clean
+--- gno test -v ---
+=== RUN   TestHappyPathEqualSplit
+--- PASS: TestHappyPathEqualSplit (0.07s)
+--- GAS:  2598465
+=== RUN   TestSplitWithRemainderAndTopUp
+--- PASS: TestSplitWithRemainderAndTopUp (0.00s)
+--- GAS:  3114374
+=== RUN   TestCancelRefundsEveryContributor
+--- PASS: TestCancelRefundsEveryContributor (0.00s)
+--- GAS:  3038421
+=== RUN   TestLeaveAndFullParty
+--- PASS: TestLeaveAndFullParty (0.00s)
+--- GAS:  2344234
+=== RUN   TestRenderPages
+--- PASS: TestRenderPages (0.00s)
+--- GAS:  8288779
+=== RUN   TestMarkdownInjectionCleaned
+--- PASS: TestMarkdownInjectionCleaned (0.00s)
+--- GAS:  2098588
+=== RUN   TestGuards
+--- PASS: TestGuards (0.00s)
+--- GAS:  5675247
+=== RUN   TestCreateValidationAndAttackerRealm
+--- PASS: TestCreateValidationAndAttackerRealm (0.00s)
+--- GAS:  2668419
+ok      . 	2.02s
