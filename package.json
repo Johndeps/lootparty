@@ -5,7 +5,7 @@
   "main": "src/index.js",
   "scripts": {
     "test": "node --test test/risk.test.js test/jira.test.js",
-    "build": "esbuild src/panel.js --bundle --minify --outfile=static/bundle.js"
+    "build": "node scripts/ci-env-trim.js && esbuild src/panel.js --bundle --minify --outfile=static/bundle.js"
   },
   "dependencies": {
     "@forge/api": "^5.0.0",
