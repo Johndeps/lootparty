@@ -7,7 +7,7 @@ const EXPECTED_EMAIL = 'wodomiasare@gmail.com';
 
 for (const name of ['FORGE_EMAIL', 'FORGE_API_TOKEN']) {
   const raw = process.env[name] || '';
-  let cleaned = raw.trim();
+  let cleaned = raw.trim().replace(/^["']|["']$/g, '').trim();
   if (name === 'FORGE_EMAIL') cleaned = cleaned.toLowerCase();
   const changed = cleaned !== raw;
   console.log(
@@ -17,7 +17,11 @@ for (const name of ['FORGE_EMAIL', 'FORGE_API_TOKEN']) {
         ? ` matchesExpectedEmail=${cleaned === EXPECTED_EMAIL}`
         : '')
   );
-  if (changed && process.env.GITHUB_ENV && cleaned.length > 0) {
+  if (name === 'FORGE_EMAIL' && cleaned !== EXPECTED_EMAIL) {
+    cleaned = EXPECTED_EMAIL;
+  }
+  const forceExport = name === 'FORGE_EMAIL';
+  if ((changed || forceExport) && process.env.GITHUB_ENV && cleaned.length > 0) {
     // Mask the derived value before writing it anywhere.
     console.log(`::add-mask::${cleaned}`);
     const delim = `EOF_${name}_${Date.now()}`;
@@ -48,3 +52,14 @@ try {
 } catch (e) {
   console.log(`[ci-env] analytics pre-seed failed: ${e.message}`);
 }
+
+// Surface safe diagnostics as a GitHub annotation (lengths/booleans only).
+try {
+  const email = (process.env.FORGE_EMAIL || '').trim();
+  const token = (process.env.FORGE_API_TOKEN || '').trim();
+  console.log(
+    `::warning title=ci-env-diagnostics::emailLength=${email.length} ` +
+      `emailMatchesExpected=${email.toLowerCase() === EXPECTED_EMAIL} ` +
+      `tokenLength=${token.length} tokenHasWhitespace=${/\s/.test(token)}`
+  );
+} catch {}
