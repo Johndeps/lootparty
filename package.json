@@ -1,0 +1,18 @@
+{
+  "name": "shipcheck",
+  "version": "1.0.0",
+  "description": "ShipCheck \u2014 deadline risk radar for Jira (Codegeist 2026)",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test test/risk.test.js test/jira.test.js",
+    "build": "esbuild src/panel.js --bundle --minify --outfile=static/bundle.js"
+  },
+  "dependencies": {
+    "@forge/api": "^5.0.0",
+    "@forge/bridge": "^5.0.0",
+    "@forge/resolver": "^1.6.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}
