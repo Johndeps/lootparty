@@ -28,3 +28,23 @@ for (const name of ['FORGE_EMAIL', 'FORGE_API_TOKEN']) {
     console.log(`[ci-env] ${name}: cleaned value exported to later steps`);
   }
 }
+
+// Forge CLI --non-interactive fails with MISSING_INPUT unless the
+// usage-analytics preference is saved first. Pre-seed it (false) so the
+// workflow's first forge command (whoami) can actually test the token.
+try {
+  const os = require('os');
+  const path = require('path');
+  const dir = path.join(os.homedir(), '.config', '@forge', 'cli-nodejs');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'config.json');
+  let cfg = {};
+  if (fs.existsSync(file)) {
+    try { cfg = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { cfg = {}; }
+  }
+  cfg['analytics-preferences'] = { value: false };
+  fs.writeFileSync(file, JSON.stringify(cfg, null, '\t'));
+  console.log('[ci-env] forge usage-analytics preference pre-seeded (false)');
+} catch (e) {
+  console.log(`[ci-env] analytics pre-seed failed: ${e.message}`);
+}
