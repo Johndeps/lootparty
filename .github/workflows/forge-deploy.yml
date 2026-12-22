@@ -1,0 +1,37 @@
+name: Forge deploy ShipCheck
+on:
+  workflow_dispatch:
+  push:
+    branches: [shipcheck-forge]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+      FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm install --global @forge/cli@16.2.0
+      - run: forge whoami --non-interactive
+      - name: Register app (personal, fallback Developer Space)
+        run: |
+          if grep -q REPLACE-AFTER-FORGE-REGISTER manifest.yml; then
+            forge register ShipCheck --personal --non-interactive --accept-terms || {
+              forge developer-spaces create ShipCheck --non-interactive || true
+              forge developer-spaces list --non-interactive
+              forge register ShipCheck --non-interactive --accept-terms
+            }
+          fi
+          grep -A2 '^app:' manifest.yml
+      - run: forge deploy --environment development --non-interactive
+      - run: forge install --environment development --site wodomiasare.atlassian.net --product jira --confirm-scopes --non-interactive
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manifest-registered
+          path: manifest.yml
