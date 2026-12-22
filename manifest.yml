@@ -1,0 +1,22 @@
+app:
+  id: ari:cloud:ecosystem::app/REPLACE-AFTER-FORGE-REGISTER
+  runtime:
+    name: nodejs22.x
+modules:
+  jira:issuePanel:
+    - key: shipcheck-panel
+      resource: main
+      resolver:
+        function: resolver
+      title: ShipCheck — deadline risk
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    # Custom UI resource path must be the DIRECTORY containing index.html
+    # (Forge manifest reference), not the index.html file itself.
+    path: static
+permissions:
+  scopes:
+    - read:jira-work
