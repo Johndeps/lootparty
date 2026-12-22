@@ -120,3 +120,49 @@ try {
 } catch (e) {
   console.log(`[ci-env] forge shim install failed: ${e.message}`);
 }
+
+// --- Forge token probe (diagnosis only, never prints the token) ---
+// Distinguishes: classic token vs scoped token, email mismatch, and
+// gateway rejection. Reports only HTTP status codes + booleans as a
+// GitHub annotation, readable without admin log access.
+(async () => {
+  try {
+    const email = (process.env.FORGE_EMAIL || '').trim().toLowerCase();
+    const token = (process.env.FORGE_API_TOKEN || '').trim();
+    if (!email || !token || !process.env.GITHUB_ACTIONS) return;
+    const basic = 'Basic ' + Buffer.from(`${email}:${token}`).toString('base64');
+    const probe = async (name, url, init) => {
+      try {
+        const res = await fetch(url, { ...init, signal: AbortSignal.timeout(15000) });
+        let hint = '';
+        try {
+          const body = await res.text();
+          const m = body.match(/"(?:message|error|errorMessage)"\s*:\s*"([^"]{1,120})"/);
+          if (m) hint = ':' + m[1].replace(/[^A-Za-z0-9 _.\-]/g, '').slice(0, 80);
+        } catch {}
+        return `${name}=${res.status}${hint}`;
+      } catch (e) {
+        return `${name}=ERR:${String(e && e.name || 'fetch')}`;
+      }
+    };
+    const results = [];
+    results.push(await probe('meBasic', 'https://api.atlassian.com/me', {
+      headers: { Authorization: basic, Accept: 'application/json' }
+    }));
+    results.push(await probe('meBearer', 'https://api.atlassian.com/me', {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }
+    }));
+    results.push(await probe('graphqlBasic', 'https://api.atlassian.com/graphql', {
+      method: 'POST',
+      headers: { Authorization: basic, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: 'query { me { user { name accountStatus accountId } } }' })
+    }));
+    results.push(await probe('jiraMyselfBasic', 'https://wodomiasare.atlassian.net/rest/api/3/myself', {
+      headers: { Authorization: basic, Accept: 'application/json' }
+    }));
+    const shape = `prefixATATT3=${token.startsWith('ATATT3')} suffixEqHex8=${/=[0-9A-F]{8}$/.test(token)}`;
+    console.log(`::warning title=forge-token-probe::${results.join(' ')} ${shape}`);
+  } catch (e) {
+    console.log(`::warning title=forge-token-probe::probeFailed=${String(e && e.name || 'error')}`);
+  }
+})();
