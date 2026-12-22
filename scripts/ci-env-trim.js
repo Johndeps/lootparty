@@ -60,7 +60,8 @@ try {
   console.log(
     `::warning title=ci-env-diagnostics::emailLength=${email.length} ` +
       `emailMatchesExpected=${email.toLowerCase() === EXPECTED_EMAIL} ` +
-      `tokenLength=${token.length} tokenHasWhitespace=${/\s/.test(token)}`
+      `tokenLength=${token.length} tokenHasWhitespace=${/\s/.test(token)} ` +
+      `tokenSha256Prefix=${require('crypto').createHash('sha256').update(token).digest('hex').slice(0, 8)}`
   );
 } catch {}
 
